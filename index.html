@@ -1,0 +1,590 @@
+
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البعد العلمي - Platform Literasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50: '#fef2f2',
+                            100: '#fee2e2',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                            800: '#991b1b',
+                            900: '#7f1d1d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .hidden-view { display: none !important; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 10px; }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #374151; }
+        .cat-card:hover { transform: translateY(-5px); transition: all 0.3s ease; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- Navigasi Utama -->
+    <nav class="bg-white dark:bg-zinc-900 border-b border-gray-200 dark:border-zinc-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex justify-between items-center">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="app.navigate('home')">
+                <!-- Logo Buku Terbuka -->
+                <div class="w-10 h-10 bg-brand-600 rounded-lg flex items-center justify-center text-white shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <span class="font-bold text-xl tracking-tight hidden sm:block text-brand-700 dark:text-brand-500">البعد العلمي</span>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-4">
+                <button id="themeToggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800 transition">
+                    <svg id="sunIcon" class="hidden w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <svg id="moonIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+                
+                <div id="userSection" class="hidden flex items-center gap-2 sm:gap-3">
+                    <button onclick="app.navigate('home')" class="text-sm font-bold text-gray-600 dark:text-zinc-400 hover:text-brand-600 transition hidden md:block">Beranda</button>
+                    <div class="h-4 w-px bg-gray-300 dark:bg-zinc-700 hidden md:block"></div>
+                    <span id="navUsername" class="text-xs sm:text-sm font-medium dark:text-zinc-400 truncate max-w-[100px]"></span>
+                    <button onclick="app.logout()" class="bg-gray-100 dark:bg-zinc-800 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Kontainer Utama -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 py-8 w-full">
+
+        <!-- VIEW: AUTH -->
+        <div id="view-auth" class="max-w-md mx-auto mt-4 sm:mt-10">
+            <div class="bg-white dark:bg-zinc-900 p-6 sm:p-8 rounded-2xl shadow-xl border border-gray-100 dark:border-zinc-800">
+                <div class="text-center mb-6">
+                    <h2 id="authTitle" class="text-2xl font-bold">Masuk ke Al-Bu'du</h2>
+                    <p class="text-gray-500 text-sm mt-2">Platform literasi ilmiah mahasiswa.</p>
+                </div>
+
+                <div class="flex p-1 bg-gray-100 dark:bg-zinc-800 rounded-xl mb-6">
+                    <button onclick="app.setAuthRole('penulis')" id="roleBtnPenulis" class="flex-1 py-2 text-sm font-bold rounded-lg transition shadow-sm bg-white dark:bg-zinc-700">Penulis</button>
+                    <button onclick="app.setAuthRole('admin')" id="roleBtnAdmin" class="flex-1 py-2 text-sm font-bold rounded-lg transition text-gray-500">Admin</button>
+                </div>
+
+                <form id="authForm" onsubmit="app.handleAuth(event)" class="space-y-4">
+                    <div id="regFields" class="hidden space-y-4">
+                        <input type="text" id="regName" placeholder="Nama Lengkap" class="w-full px-4 py-3 rounded-xl border dark:bg-zinc-950 dark:border-zinc-800 outline-none focus:ring-2 focus:ring-brand-500 transition">
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="text" id="regKelas" placeholder="Kelas (Misal: A)" class="w-full px-4 py-3 rounded-xl border dark:bg-zinc-950 dark:border-zinc-800 outline-none focus:ring-2 focus:ring-brand-500 transition">
+                            <input type="number" id="regAngkatan" placeholder="Angkatan" class="w-full px-4 py-3 rounded-xl border dark:bg-zinc-950 dark:border-zinc-800 outline-none focus:ring-2 focus:ring-brand-500 transition">
+                        </div>
+                        <input type="email" id="regEmail" placeholder="Email" class="w-full px-4 py-3 rounded-xl border dark:bg-zinc-950 dark:border-zinc-800 outline-none focus:ring-2 focus:ring-brand-500 transition">
+                    </div>
+                    <input type="text" id="authUsername" placeholder="Username" required class="w-full px-4 py-3 rounded-xl border dark:bg-zinc-950 dark:border-zinc-800 outline-none focus:ring-2 focus:ring-brand-500 transition">
+                    <input type="password" id="authPassword" placeholder="Password" required class="w-full px-4 py-3 rounded-xl border dark:bg-zinc-950 dark:border-zinc-800 outline-none focus:ring-2 focus:ring-brand-500 transition">
+                    
+                    <div id="adminPinBox" class="hidden">
+                        <input type="password" id="authPin" placeholder="PIN Keamanan (Admin)" class="w-full px-4 py-3 rounded-xl border border-brand-200 dark:bg-zinc-950 dark:border-brand-900 outline-none focus:ring-2 focus:ring-brand-500 transition">
+                    </div>
+                    
+                    <button type="submit" id="authSubmitBtn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-brand-500/20">Masuk</button>
+                    
+                    <p id="authToggle" class="text-center text-sm text-gray-500 cursor-pointer hover:text-brand-600 transition" onclick="app.toggleAuthMode()">
+                        Belum punya akun? <span class="font-bold">Daftar Akun</span>
+                    </p>
+                </form>
+            </div>
+        </div>
+
+        <!-- VIEW: HOME -->
+        <div id="view-home" class="hidden-view space-y-12">
+            <section class="text-center space-y-4">
+                <h1 class="text-4xl md:text-5xl font-extrabold text-brand-700 dark:text-white tracking-tight">Kanal Kreativitas Mahasiswa</h1>
+                <p class="text-lg text-gray-600 dark:text-zinc-400 max-w-2xl mx-auto">Platform literasi HMPS BSA untuk publikasi karya ilmiah, esai, dan opini.</p>
+                <div class="flex justify-center gap-3 pt-4">
+                    <button onclick="app.openEditor()" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-bold shadow-lg transition">+ Tulis Karya</button>
+                    <button onclick="document.getElementById('categorySection').scrollIntoView({behavior: 'smooth'})" class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 px-6 py-3 rounded-xl font-bold transition">Telusuri Karya</button>
+                </div>
+            </section>
+
+            <section id="categorySection" class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-2xl font-bold">Halaman Kategori</h2>
+                    <span class="h-px flex-grow bg-gray-200 dark:bg-zinc-800 mx-4"></span>
+                </div>
+                <div id="categoryGrid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4"></div>
+            </section>
+
+            <section class="space-y-6">
+                <h2 class="text-2xl font-bold">Karya Terbaru</h2>
+                <div id="latestPostsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </section>
+        </div>
+
+        <!-- VIEW: CATEGORY -->
+        <div id="view-category" class="hidden-view space-y-8">
+            <div class="flex items-center gap-4">
+                <button onclick="app.navigate('home')" class="p-2 bg-gray-100 dark:bg-zinc-800 rounded-lg hover:text-brand-600 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                </button>
+                <div>
+                    <h1 id="catPageTitle" class="text-3xl font-bold text-brand-700 dark:text-white">Kategori</h1>
+                    <p id="catPageDesc" class="text-gray-500 text-sm">Melihat semua karya dalam kategori ini.</p>
+                </div>
+            </div>
+            <div id="categoryFeedGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+
+        <!-- VIEW: ADMIN DASHBOARD -->
+        <div id="view-admin" class="hidden-view space-y-8">
+            <div class="flex flex-col sm:flex-row justify-between gap-4">
+                <h1 class="text-3xl font-bold">Panel Moderasi Admin</h1>
+                <div class="flex gap-2 p-1 bg-gray-100 dark:bg-zinc-800 rounded-xl">
+                    <button onclick="app.setAdminTab('karya')" id="admTabKarya" class="px-4 py-2 text-sm font-bold bg-white dark:bg-zinc-700 rounded-lg shadow-sm">Kelola Karya</button>
+                    <button onclick="app.setAdminTab('penulis')" id="admTabPenulis" class="px-4 py-2 text-sm font-bold text-gray-500 rounded-lg transition">Daftar Penulis</button>
+                </div>
+            </div>
+
+            <!-- Tab Kelola Karya -->
+            <div id="adminContentKarya" class="bg-white dark:bg-zinc-900 rounded-2xl border dark:border-zinc-800 overflow-x-auto shadow-sm">
+                <table class="w-full text-left min-w-[600px]">
+                    <thead class="bg-gray-50 dark:bg-zinc-950 border-b dark:border-zinc-800">
+                        <tr>
+                            <th class="p-4 font-bold text-sm">Judul Karya</th>
+                            <th class="p-4 font-bold text-sm">Penulis</th>
+                            <th class="p-4 font-bold text-sm">Kategori</th>
+                            <th class="p-4 font-bold text-sm">Status</th>
+                            <th class="p-4 font-bold text-sm text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminPostList" class="divide-y dark:divide-zinc-800"></tbody>
+                </table>
+            </div>
+
+            <!-- Tab Daftar Penulis -->
+            <div id="adminContentPenulis" class="hidden-view bg-white dark:bg-zinc-900 rounded-2xl border dark:border-zinc-800 overflow-x-auto shadow-sm">
+                <table class="w-full text-left min-w-[800px]">
+                    <thead class="bg-gray-50 dark:bg-zinc-950 border-b dark:border-zinc-800">
+                        <tr>
+                            <th class="p-4 font-bold text-sm">Nama Lengkap</th>
+                            <th class="p-4 font-bold text-sm">Username</th>
+                            <th class="p-4 font-bold text-sm">Email</th>
+                            <th class="p-4 font-bold text-sm text-center">Kelas</th>
+                            <th class="p-4 font-bold text-sm text-center">Angkatan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminUserList" class="divide-y dark:divide-zinc-800"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white dark:bg-zinc-900 border-t border-gray-200 dark:border-zinc-800 py-10 mt-20">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p class="text-sm font-semibold text-gray-700 dark:text-zinc-300">Al-Bu'du Al-Ilmi HMPS BSA</p>
+            <p class="text-xs text-gray-500">&copy; 2026 Al-Bu'du Al-Ilmi. Dikelola oleh Divisi Penelitian dan Pengembangan HMPS BSA.</p>
+        </div>
+    </footer>
+
+    <!-- MODAL EDITOR -->
+    <div id="editorModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="bg-white dark:bg-zinc-900 w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-5 border-b dark:border-zinc-800 flex justify-between items-center">
+                <h3 id="editorTitle" class="text-xl font-bold">Tulis Karya Baru</h3>
+                <button onclick="app.closeEditor()" class="text-gray-400 hover:text-red-500 font-bold text-2xl">&times;</button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4 custom-scrollbar">
+                <input type="hidden" id="editPostId">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold uppercase tracking-wider text-gray-400">Judul</label>
+                    <input type="text" id="editTitle" class="w-full px-4 py-3 rounded-xl border dark:bg-zinc-950 dark:border-zinc-800 outline-none focus:ring-2 focus:ring-brand-500 transition">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold uppercase tracking-wider text-gray-400">Kategori</label>
+                    <select id="editCategory" class="w-full px-4 py-3 rounded-xl border dark:bg-zinc-950 dark:border-zinc-800 outline-none focus:ring-2 focus:ring-brand-500 transition"></select>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold uppercase tracking-wider text-gray-400">Isi Konten</label>
+                    <textarea id="editContent" rows="12" class="w-full px-4 py-3 rounded-xl border dark:bg-zinc-950 dark:border-zinc-800 outline-none resize-none focus:ring-2 focus:ring-brand-500 transition"></textarea>
+                </div>
+            </div>
+            <div class="p-4 bg-gray-50 dark:bg-zinc-950 border-t dark:border-zinc-800 flex justify-end gap-3">
+                <button onclick="app.closeEditor()" class="px-6 py-2 rounded-xl text-sm font-bold">Batal</button>
+                <button onclick="app.savePost()" class="bg-brand-600 hover:bg-brand-700 text-white px-8 py-2 rounded-xl text-sm font-bold shadow-lg transition">Simpan Karya</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL READER -->
+    <div id="readerModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="bg-white dark:bg-zinc-900 w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh]">
+            <div class="p-4 border-b dark:border-zinc-800 flex justify-between items-center">
+                <span id="readerCat" class="text-xs font-bold text-brand-600 uppercase tracking-widest px-3 py-1 bg-brand-50 dark:bg-brand-900/30 rounded-full">KATEGORI</span>
+                <button onclick="app.closeReader()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-zinc-800 transition font-bold text-2xl px-4">&times;</button>
+            </div>
+            <div class="p-8 overflow-y-auto custom-scrollbar flex-grow">
+                <article class="max-w-2xl mx-auto space-y-6">
+                    <h1 id="readerTitle" class="text-3xl md:text-4xl font-extrabold dark:text-white leading-tight">Judul Karya</h1>
+                    <div class="flex items-center gap-3 border-b dark:border-zinc-800 pb-6">
+                        <div class="w-10 h-10 bg-brand-100 dark:bg-brand-900/40 rounded-full flex items-center justify-center font-bold">👤</div>
+                        <div>
+                            <p id="readerAuthor" class="font-bold text-sm">Nama Penulis</p>
+                            <p id="readerAuthorDetail" class="text-xs text-gray-500 italic">Kelas A | Angkatan 2024</p>
+                        </div>
+                    </div>
+                    <div id="readerBody" class="text-lg leading-relaxed text-gray-700 dark:text-zinc-300 whitespace-pre-wrap text-justify"></div>
+                </article>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const app = {
+            currentUser: null,
+            activeView: 'auth',
+            authMode: 'login',
+            authRole: 'penulis',
+            activeAdminTab: 'karya',
+
+            categories: [
+                { id: 'ling', name: 'Linguistik', icon: '📝', desc: 'Studi bahasa dan struktur kebahasaan.' },
+                { id: 'sas', name: 'Sastra', icon: '📖', desc: 'Kritik, esai, dan analisis karya sastra.' },
+                { id: 'opini', name: 'Opini', icon: '💡', desc: 'Esai reflektif dan pemikiran kritis.' },
+                { id: 'res', name: 'Resensi', icon: '📚', desc: 'Ulasan buku, film, dan karya seni.' },
+                { id: 'sos', name: 'Sosial', icon: '🌍', desc: 'Analisis fenomena sosial dan politik.' },
+                { id: 'agama', name: 'Agama', icon: '☪️', desc: 'Pemikiran keislaman dan peradaban.' },
+                { id: 'budaya', name: 'Budaya', icon: '🏺', desc: 'Kajian antropologi dan kebudayaan.' }
+            ],
+
+            init: function() {
+                if (!localStorage.getItem('albud_users')) {
+                    localStorage.setItem('albud_users', JSON.stringify([
+                        { username: 'admin', password: 'admin123', role: 'admin', fullName: 'Ketua Divisi Litbang', pin: '9988', email: 'admin@litbang-bsa.org', kelas: 'STAFF', angkatan: '2020' }
+                    ]));
+                }
+                if (!localStorage.getItem('albud_posts')) {
+                    localStorage.setItem('albud_posts', JSON.stringify([]));
+                }
+
+                this.renderCategories();
+                this.checkSession();
+                this.updateAuthUI();
+                this.populateEditorCategories();
+            },
+
+            getUsers: () => JSON.parse(localStorage.getItem('albud_users')),
+            saveUsers: (data) => localStorage.setItem('albud_users', JSON.stringify(data)),
+            getPosts: () => JSON.parse(localStorage.getItem('albud_posts')),
+            savePosts: (data) => localStorage.setItem('albud_posts', JSON.stringify(data)),
+
+            setAuthRole: function(role) {
+                this.authRole = role;
+                document.getElementById('roleBtnPenulis').className = role === 'penulis' ? 'flex-1 py-2 text-sm font-bold rounded-lg transition shadow-sm bg-white dark:bg-zinc-700' : 'flex-1 py-2 text-sm font-bold rounded-lg transition text-gray-500';
+                document.getElementById('roleBtnAdmin').className = role === 'admin' ? 'flex-1 py-2 text-sm font-bold rounded-lg transition shadow-sm bg-white dark:bg-zinc-700' : 'flex-1 py-2 text-sm font-bold rounded-lg transition text-gray-500';
+                document.getElementById('adminPinBox').classList.toggle('hidden', role !== 'admin');
+                document.getElementById('authToggle').classList.toggle('hidden', role === 'admin');
+                if (role === 'admin') this.authMode = 'login';
+                this.updateAuthUI();
+            },
+
+            toggleAuthMode: function() {
+                this.authMode = (this.authMode === 'login') ? 'register' : 'login';
+                this.updateAuthUI();
+            },
+
+            updateAuthUI: function() {
+                const isLogin = this.authMode === 'login';
+                document.getElementById('authTitle').textContent = isLogin ? 'Masuk ke Al-Bu' + "'" + 'du' : 'Daftar Akun Penulis';
+                document.getElementById('authSubmitBtn').textContent = isLogin ? 'Masuk' : 'Daftar';
+                document.getElementById('authToggle').innerHTML = isLogin ? 'Belum punya akun? <span class="font-bold">Daftar Akun</span>' : 'Sudah punya akun? <span class="font-bold">Masuk</span>';
+                document.getElementById('regFields').classList.toggle('hidden', isLogin);
+            },
+
+            handleAuth: function(e) {
+                e.preventDefault();
+                const users = this.getUsers();
+                const user = document.getElementById('authUsername').value.trim();
+                const pass = document.getElementById('authPassword').value;
+
+                if (this.authMode === 'login') {
+                    const found = users.find(u => u.username === user && u.password === pass && u.role === this.authRole);
+                    if (this.authRole === 'admin') {
+                        const pin = document.getElementById('authPin').value;
+                        if (found && found.pin === pin) {
+                            this.login(found);
+                        } else {
+                            alert("Kredensial Admin atau PIN salah!");
+                        }
+                    } else {
+                        if (found) {
+                            this.login(found);
+                        } else {
+                            alert("Username atau Password salah!");
+                        }
+                    }
+                } else {
+                    const fullName = document.getElementById('regName').value.trim();
+                    const email = document.getElementById('regEmail').value.trim();
+                    const kelas = document.getElementById('regKelas').value.trim();
+                    const angkatan = document.getElementById('regAngkatan').value.trim();
+
+                    if (!fullName || !user || !pass || !email || !kelas || !angkatan) return alert("Harap lengkapi semua data pendaftaran!");
+                    if (users.find(u => u.username === user)) return alert("Username sudah terdaftar!");
+
+                    const newUser = { username: user, password: pass, fullName, email, kelas, angkatan, role: 'penulis' };
+                    users.push(newUser);
+                    this.saveUsers(users);
+                    this.login(newUser);
+                }
+            },
+
+            login: function(user) {
+                this.currentUser = user;
+                sessionStorage.setItem('albud_session', JSON.stringify(user));
+                this.navigate(user.role === 'admin' ? 'admin' : 'home');
+                document.getElementById('userSection').classList.remove('hidden');
+                document.getElementById('navUsername').textContent = user.fullName;
+            },
+
+            logout: function() {
+                sessionStorage.removeItem('albud_session');
+                location.reload();
+            },
+
+            checkSession: function() {
+                const session = sessionStorage.getItem('albud_session');
+                if (session) this.login(JSON.parse(session));
+            },
+
+            navigate: function(view, params = null) {
+                this.activeView = view;
+                const views = ['auth', 'home', 'category', 'admin'];
+                views.forEach(v => document.getElementById(`view-${v}`).classList.add('hidden-view'));
+                document.getElementById(`view-${view}`).classList.remove('hidden-view');
+
+                if (view === 'home') this.renderHomeFeed();
+                if (view === 'admin') this.renderAdminDashboard();
+                if (view === 'category' && params) this.renderCategoryPage(params);
+                window.scrollTo(0,0);
+            },
+
+            renderCategories: function() {
+                const grid = document.getElementById('categoryGrid');
+                grid.innerHTML = '';
+                this.categories.forEach(cat => {
+                    grid.innerHTML += `
+                        <div onclick="app.navigate('category', '${cat.id}')" class="cat-card cursor-pointer bg-white dark:bg-zinc-900 border dark:border-zinc-800 p-4 rounded-2xl text-center shadow-sm">
+                            <div class="text-2xl mb-2">${cat.icon}</div>
+                            <div class="font-bold text-sm">${cat.name}</div>
+                        </div>
+                    `;
+                });
+            },
+
+            populateEditorCategories: function() {
+                const sel = document.getElementById('editCategory');
+                sel.innerHTML = '';
+                this.categories.forEach(cat => {
+                    sel.innerHTML += `<option value="${cat.name}">${cat.name}</option>`;
+                });
+            },
+
+            renderHomeFeed: function() {
+                const posts = this.getPosts().filter(p => p.status === 'published');
+                const grid = document.getElementById('latestPostsGrid');
+                grid.innerHTML = posts.length ? '' : '<p class="col-span-3 text-center py-10 text-gray-500 italic">Belum ada karya yang diterbitkan.</p>';
+                posts.sort((a,b) => b.id - a.id).slice(0, 9).forEach(post => {
+                    grid.innerHTML += this.createPostCard(post);
+                });
+            },
+
+            renderCategoryPage: function(catId) {
+                const cat = this.categories.find(c => c.id === catId);
+                const posts = this.getPosts().filter(p => p.category === cat.name && p.status === 'published');
+                document.getElementById('catPageTitle').textContent = `Kanal ${cat.name}`;
+                document.getElementById('catPageDesc').textContent = cat.desc;
+                const grid = document.getElementById('categoryFeedGrid');
+                grid.innerHTML = posts.length ? '' : '<p class="col-span-3 text-center py-10 text-gray-500 italic">Kategori ini masih kosong.</p>';
+                posts.forEach(post => grid.innerHTML += this.createPostCard(post));
+            },
+
+            createPostCard: function(post) {
+                return `
+                    <div class="bg-white dark:bg-zinc-900 rounded-2xl border dark:border-zinc-800 p-6 space-y-4 shadow-sm hover:shadow-md transition">
+                        <div class="flex justify-between items-start">
+                            <span class="text-[10px] font-bold text-brand-600 bg-brand-50 dark:bg-brand-900/20 px-2 py-1 rounded-full uppercase tracking-widest">${post.category}</span>
+                            <span class="text-[10px] text-gray-400 font-medium italic">${new Date(post.id).toLocaleDateString()}</span>
+                        </div>
+                        <h3 class="font-bold text-xl line-clamp-2 leading-tight dark:text-white">${post.title}</h3>
+                        <p class="text-sm text-gray-500 dark:text-zinc-400 line-clamp-3">${post.content}</p>
+                        <div class="flex justify-between items-center pt-4 border-t dark:border-zinc-800">
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 bg-brand-100 dark:bg-brand-900/40 rounded-full flex items-center justify-center text-[10px]">👤</div>
+                                <span class="text-xs font-bold text-gray-600 dark:text-zinc-400">${post.authorName}</span>
+                            </div>
+                            <button onclick="app.openReader(${post.id})" class="text-xs font-bold text-brand-600 hover:underline underline-offset-4">Baca</button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            setAdminTab: function(tab) {
+                this.activeAdminTab = tab;
+                document.getElementById('adminContentKarya').classList.toggle('hidden-view', tab !== 'karya');
+                document.getElementById('adminContentPenulis').classList.toggle('hidden-view', tab !== 'penulis');
+                document.getElementById('admTabKarya').className = tab === 'karya' ? 'px-4 py-2 text-sm font-bold bg-white dark:bg-zinc-700 rounded-lg shadow-sm transition' : 'px-4 py-2 text-sm font-bold text-gray-500 rounded-lg transition';
+                document.getElementById('admTabPenulis').className = tab === 'penulis' ? 'px-4 py-2 text-sm font-bold bg-white dark:bg-zinc-700 rounded-lg shadow-sm transition' : 'px-4 py-2 text-sm font-bold text-gray-500 rounded-lg transition';
+                this.renderAdminDashboard();
+            },
+
+            renderAdminDashboard: function() {
+                if (this.activeAdminTab === 'karya') {
+                    const posts = this.getPosts();
+                    const list = document.getElementById('adminPostList');
+                    list.innerHTML = '';
+                    posts.forEach(p => {
+                        list.innerHTML += `
+                            <tr class="hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition">
+                                <td class="p-4 text-sm font-medium">${p.title}</td>
+                                <td class="p-4 text-xs">${p.authorName}</td>
+                                <td class="p-4 text-xs font-bold text-brand-600">${p.category}</td>
+                                <td class="p-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${p.status === 'published' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}">${p.status.toUpperCase()}</span></td>
+                                <td class="p-4 text-right space-x-1 flex justify-end">
+                                    <button onclick="app.editPostAsAdmin(${p.id})" class="p-1.5 hover:bg-blue-50 text-blue-500 rounded-lg" title="Edit Konten"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg></button>
+                                    <button onclick="app.deletePost(${p.id})" class="p-1.5 hover:bg-red-50 text-red-500 rounded-lg" title="Hapus"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                } else {
+                    const users = this.getUsers().filter(u => u.role === 'penulis');
+                    const list = document.getElementById('adminUserList');
+                    list.innerHTML = '';
+                    users.forEach(u => {
+                        list.innerHTML += `
+                            <tr class="hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition">
+                                <td class="p-4 text-sm font-bold">${u.fullName}</td>
+                                <td class="p-4 text-xs font-mono text-gray-500">${u.username}</td>
+                                <td class="p-4 text-xs">${u.email}</td>
+                                <td class="p-4 text-center text-xs font-bold text-brand-600">${u.kelas}</td>
+                                <td class="p-4 text-center text-xs">${u.angkatan}</td>
+                            </tr>
+                        `;
+                    });
+                }
+            },
+
+            openEditor: function(id = null) {
+                if (!this.currentUser) return alert("Harap login untuk menulis!");
+                document.getElementById('editorModal').classList.remove('hidden');
+                document.getElementById('editPostId').value = id || '';
+                if (id) {
+                    const post = this.getPosts().find(p => p.id == id);
+                    document.getElementById('editTitle').value = post.title;
+                    document.getElementById('editCategory').value = post.category;
+                    document.getElementById('editContent').value = post.content;
+                    document.getElementById('editorTitle').textContent = this.currentUser.role === 'admin' ? "Moderasi Karya Admin" : "Edit Karya";
+                } else {
+                    document.getElementById('editTitle').value = '';
+                    document.getElementById('editContent').value = '';
+                    document.getElementById('editCategory').selectedIndex = 0;
+                    document.getElementById('editorTitle').textContent = "Tulis Karya Baru";
+                }
+            },
+
+            closeEditor: () => document.getElementById('editorModal').classList.add('hidden'),
+
+            savePost: function() {
+                const id = document.getElementById('editPostId').value;
+                const title = document.getElementById('editTitle').value.trim();
+                const cat = document.getElementById('editCategory').value;
+                const content = document.getElementById('editContent').value.trim();
+
+                if (!title || !content) return alert("Judul dan konten tidak boleh kosong!");
+
+                let posts = this.getPosts();
+                if (id) {
+                    const idx = posts.findIndex(p => p.id == id);
+                    posts[idx].title = title;
+                    posts[idx].category = cat;
+                    posts[idx].content = content;
+                } else {
+                    posts.push({
+                        id: Date.now(),
+                        title,
+                        category: cat,
+                        content,
+                        author: this.currentUser.username,
+                        authorName: this.currentUser.fullName,
+                        authorKelas: this.currentUser.kelas,
+                        authorAngkatan: this.currentUser.angkatan,
+                        status: 'published'
+                    });
+                }
+                this.savePosts(posts);
+                this.closeEditor();
+                this.navigate(this.currentUser.role === 'admin' ? 'admin' : 'home');
+            },
+
+            editPostAsAdmin: function(id) { this.openEditor(id); },
+
+            deletePost: function(id) {
+                if (!confirm("Hapus karya ini secara permanen?")) return;
+                this.savePosts(this.getPosts().filter(p => p.id != id));
+                this.renderAdminDashboard();
+            },
+
+            openReader: function(id) {
+                const post = this.getPosts().find(p => p.id == id);
+                document.getElementById('readerTitle').textContent = post.title;
+                document.getElementById('readerAuthor').textContent = post.authorName;
+                document.getElementById('readerAuthorDetail').textContent = `Kelas ${post.authorKelas} | Angkatan ${post.authorAngkatan}`;
+                document.getElementById('readerCat').textContent = post.category;
+                document.getElementById('readerBody').textContent = post.content;
+                document.getElementById('readerModal').classList.remove('hidden');
+            },
+
+            closeReader: () => document.getElementById('readerModal').classList.add('hidden')
+        };
+
+        const themeToggle = document.getElementById('themeToggle');
+        const sun = document.getElementById('sunIcon');
+        const moon = document.getElementById('moonIcon');
+
+        function updateTheme() {
+            const isDark = document.documentElement.classList.contains('dark');
+            sun.classList.toggle('hidden', !isDark);
+            moon.classList.toggle('hidden', isDark);
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            updateTheme();
+        });
+
+        window.onload = () => {
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+            updateTheme();
+            app.init();
+        };
+    </script>
+</body>
+</html>
+
